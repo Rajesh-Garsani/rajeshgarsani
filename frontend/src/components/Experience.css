@@ -1,0 +1,256 @@
+/* =========================================
+   EXPERIENCE SECTION (MODERN TIMELINE)
+   ========================================= */
+.experience-section {
+  padding: 90px 0;
+  background: transparent;
+  position: relative;
+}
+
+.experience-timeline {
+  position: relative;
+  max-width: 920px;
+  margin: 0 auto;
+  padding-left: 34px;
+}
+
+/* Vertical line */
+.experience-timeline::before {
+  content: "";
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  left: 10px;
+  width: 2px;
+  background: linear-gradient(
+    180deg,
+    rgba(37, 99, 235, 0.65),
+    rgba(16, 185, 129, 0.45),
+    transparent
+  );
+  border-radius: 2px;
+}
+
+.timeline-item {
+  position: relative;
+  margin-bottom: 26px;
+}
+
+.timeline-item:last-child {
+  margin-bottom: 0;
+}
+
+/* Dot */
+.timeline-dot {
+  position: absolute;
+  left: -30px;
+  top: 24px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--primary);
+  border: 3px solid var(--light);
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.2);
+  z-index: 2;
+}
+
+/* Card */
+.experience-card {
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(37, 99, 235, 0.14);
+  border-radius: 18px;
+  padding: 22px 24px;
+  box-shadow: 0 16px 38px -26px rgba(37, 99, 235, 0.35);
+  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+.experience-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(37, 99, 235, 0.35);
+  box-shadow: 0 24px 45px -24px rgba(37, 99, 235, 0.45);
+}
+
+/* Top row */
+.experience-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.experience-role {
+  font-size: 1.18rem;
+  font-weight: 700;
+  color: var(--secondary);
+  margin-bottom: 4px;
+}
+
+.experience-company {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.experience-company i {
+  font-size: 0.8rem;
+}
+
+/* Date & Location */
+.experience-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  font-size: 0.8rem;
+  color: var(--gray);
+}
+
+.experience-date,
+.experience-location {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.experience-date i,
+.experience-location i {
+  color: var(--primary);
+  font-size: 0.78rem;
+}
+
+.current-badge {
+  font-style: normal;
+  margin-left: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  background: rgba(16, 185, 129, 0.14);
+  color: #059669;
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+/* Description */
+.experience-desc {
+  font-size: 0.93rem;
+  line-height: 1.7;
+  color: var(--gray);
+  margin-bottom: 14px;
+}
+
+/* Skills pills */
+.experience-skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px dashed rgba(37, 99, 235, 0.16);
+}
+
+.experience-skill-pill {
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--primary);
+  background: rgba(37, 99, 235, 0.08);
+  border: 1px solid rgba(37, 99, 235, 0.18);
+  transition: all 0.2s ease;
+}
+
+.experience-skill-pill:hover {
+  background: var(--primary);
+  color: #ffffff;
+  border-color: var(--primary);
+  transform: translateY(-1px);
+}
+
+/* =========================================
+   DARK MODE
+   ========================================= */
+body.dark-mode .timeline-dot {
+  border-color: #000000;
+  box-shadow: 0 0 0 4px rgba(96, 165, 250, 0.25);
+}
+
+body.dark-mode .experience-card {
+  background: rgba(17, 17, 17, 0.78);
+  border-color: #262626;
+  box-shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.85);
+}
+
+body.dark-mode .experience-card:hover {
+  border-color: rgba(96, 165, 250, 0.45);
+}
+
+body.dark-mode .experience-role {
+  color: #f8fafc;
+}
+
+body.dark-mode .experience-company {
+  color: #60a5fa;
+}
+
+body.dark-mode .experience-desc {
+  color: #a3a3a3;
+}
+
+body.dark-mode .current-badge {
+  background: rgba(16, 185, 129, 0.2);
+  color: #34d399;
+  border-color: rgba(52, 211, 153, 0.4);
+}
+
+body.dark-mode .experience-skills {
+  border-top-color: #262626;
+}
+
+body.dark-mode .experience-skill-pill {
+  color: #93c5fd;
+  background: rgba(37, 99, 235, 0.16);
+  border-color: rgba(96, 165, 250, 0.25);
+}
+
+body.dark-mode .experience-skill-pill:hover {
+  background: var(--primary);
+  color: #ffffff;
+}
+
+/* =========================================
+   RESPONSIVE
+   ========================================= */
+@media (max-width: 768px) {
+  .experience-section {
+    padding: 60px 0;
+  }
+
+  .experience-timeline {
+    padding-left: 26px;
+  }
+
+  .timeline-dot {
+    left: -24px;
+    width: 12px;
+    height: 12px;
+  }
+
+  .experience-card {
+    padding: 18px 16px;
+  }
+
+  .experience-meta {
+    align-items: flex-start;
+  }
+
+  .experience-role {
+    font-size: 1.05rem;
+  }
+}

@@ -1,0 +1,518 @@
+/* ==========================================
+   PROJECT DETAIL PAGE
+   ========================================== */
+.pd-page {
+  background: var(--light);
+  min-height: 100vh;
+}
+
+.pd-section {
+  padding: 120px 0 100px;
+}
+
+.pd-notfound {
+  padding-top: 150px;
+  text-align: center;
+  min-height: 60vh;
+}
+
+/* ---------- Compact "Back to Portfolio" ---------- */
+.pd-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 28px;
+  padding: 8px 15px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--gray);
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: all 0.22s ease;
+}
+
+.pd-back-btn i {
+  font-size: 0.72rem;
+  transition: transform 0.22s ease;
+}
+
+.pd-back-btn:hover {
+  color: var(--primary);
+  border-color: rgba(37, 99, 235, 0.45);
+  background: rgba(37, 99, 235, 0.06);
+  box-shadow: 0 8px 18px -12px rgba(37, 99, 235, 0.6);
+}
+
+.pd-back-btn:hover i {
+  transform: translateX(-3px);
+}
+
+.pd-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 56px;
+  align-items: start;
+}
+
+/* ==========================================
+   LEFT: SINGLE-IMAGE CAROUSEL
+   ========================================== */
+.pd-visuals {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  position: sticky;
+  top: 100px;
+}
+
+.pd-carousel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pd-carousel-card {
+  position: relative;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #0b1120; /* dark stage hides any edge gaps */
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 20px 50px -28px rgba(15, 23, 42, 0.45);
+}
+
+/* Stage (clickable) — fixed aspect ratio prevents card jumping */
+.pd-carousel-image-btn {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  padding: 0;
+  border: none;
+  background: #0b1120;
+  cursor: zoom-in;
+  overflow: hidden;
+}
+
+/* Each slide = backdrop + contained image */
+.pd-carousel-slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: scale(1.045);
+  transition:
+    opacity 0.55s ease,
+    transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  z-index: 0;
+  will-change: opacity, transform;
+}
+
+.pd-carousel-slide.is-active {
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: auto;
+  z-index: 1;
+}
+
+/* Blurred copy of the same image behind the contained one */
+.pd-slide-backdrop {
+  position: absolute;
+  inset: -12%;
+  background-size: cover;
+  background-position: center;
+  filter: blur(26px) saturate(1.25);
+  opacity: 0.55;
+  transform: scale(1.1);
+  z-index: 0;
+}
+
+/* Contained image — full image visible, no cropping */
+.pd-slide-img {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  padding: 16px; /* breathing room so it never touches arrows/counter */
+  display: block;
+}
+
+/* Gentle hover feedback on the whole stage */
+.pd-carousel-image-btn:hover .pd-carousel-slide.is-active {
+  transform: scale(1.01);
+}
+
+/* Expand hint */
+.pd-expand-hint {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #ffffff;
+  background: rgba(15, 23, 42, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.pd-carousel-image-btn:hover .pd-expand-hint {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Arrows */
+.pd-carousel-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  background: rgba(15, 23, 42, 0.55);
+  color: #ffffff;
+  font-size: 0.9rem;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: all 0.22s ease;
+  z-index: 4;
+}
+
+.pd-carousel-arrow.left { left: 14px; }
+.pd-carousel-arrow.right { right: 14px; }
+
+.pd-carousel-arrow:hover {
+  background: var(--primary);
+  border-color: var(--primary);
+  transform: translateY(-50%) scale(1.08);
+  box-shadow: 0 10px 22px -10px rgba(37, 99, 235, 0.75);
+}
+
+/* Counter */
+.pd-carousel-counter {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #ffffff;
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 4;
+}
+
+/* Dots */
+.pd-carousel-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.pd-carousel-dot {
+  width: 9px;
+  height: 9px;
+  padding: 0;
+  border-radius: 999px;
+  border: none;
+  cursor: pointer;
+  background: rgba(15, 23, 42, 0.18);
+  transition: all 0.25s ease;
+}
+
+.pd-carousel-dot:hover {
+  background: rgba(37, 99, 235, 0.5);
+}
+
+.pd-carousel-dot.is-active {
+  width: 26px;
+  background: var(--primary);
+}
+
+/* ==========================================
+   RIGHT: INFO
+   ========================================== */
+.pd-info {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.pd-title {
+  font-size: clamp(1.9rem, 3.2vw, 2.6rem);
+  font-weight: 800;
+  color: var(--secondary);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+.pd-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.pd-actions .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pd-actions .btn i {
+  font-size: 0.85rem;
+}
+
+.pd-block h3 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--secondary);
+  margin-bottom: 12px;
+}
+
+.pd-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pd-overview {
+  line-height: 1.8;
+  color: var(--gray);
+  font-size: 0.96rem;
+}
+
+/* ==========================================
+   LIGHTBOX MODAL
+   ========================================== */
+.pd-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: grid;
+  place-items: center;
+  padding: 40px 80px;
+  background: rgba(2, 6, 23, 0.88);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  animation: pdFadeIn 0.22s ease;
+}
+
+@keyframes pdFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.pd-lightbox-content {
+  max-width: min(1000px, 100%);
+  max-height: 86vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.pd-lightbox-content img {
+  max-width: 100%;
+  max-height: 78vh;
+  object-fit: contain; /* never cropped in lightbox either */
+  border-radius: 14px;
+  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.85);
+  animation: pdZoomIn 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes pdZoomIn {
+  from { opacity: 0; transform: scale(0.96); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+.pd-lightbox-caption {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #e2e8f0;
+  font-size: 0.85rem;
+}
+
+.pd-lightbox-caption em {
+  font-style: normal;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.pd-lightbox-close {
+  position: absolute;
+  top: 20px;
+  right: 22px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  font-size: 1rem;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: all 0.2s ease;
+  z-index: 2;
+}
+
+.pd-lightbox-close:hover {
+  background: rgba(255, 255, 255, 0.22);
+  transform: scale(1.06);
+}
+
+.pd-lightbox-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  font-size: 1.05rem;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: all 0.2s ease;
+  z-index: 2;
+}
+
+.pd-lightbox-nav.prev { left: 22px; }
+.pd-lightbox-nav.next { right: 22px; }
+
+.pd-lightbox-nav:hover {
+  background: var(--primary);
+  border-color: var(--primary);
+  transform: translateY(-50%) scale(1.06);
+}
+
+/* ==========================================
+   DARK MODE
+   ========================================== */
+body.dark-mode .pd-page {
+  background: #000000;
+}
+
+body.dark-mode .pd-back-btn {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #cbd5e1;
+}
+
+body.dark-mode .pd-back-btn:hover {
+  color: #93c5fd;
+  border-color: rgba(96, 165, 250, 0.5);
+  background: rgba(37, 99, 235, 0.16);
+}
+
+body.dark-mode .pd-title,
+body.dark-mode .pd-block h3 {
+  color: #f8fafc;
+}
+
+body.dark-mode .pd-overview {
+  color: #a3a3a3;
+}
+
+body.dark-mode .pd-carousel-card,
+body.dark-mode .pd-carousel-image-btn {
+  background: #0a0a0a;
+  border-color: #262626;
+}
+
+body.dark-mode .pd-carousel-dot {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+body.dark-mode .pd-carousel-dot.is-active {
+  background: var(--primary);
+}
+
+/* ==========================================
+   RESPONSIVE
+   ========================================== */
+@media (max-width: 992px) {
+  .pd-grid {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+
+  .pd-visuals {
+    position: static;
+  }
+}
+
+@media (max-width: 768px) {
+  .pd-section {
+    padding: 100px 0 70px;
+  }
+
+  .pd-slide-img {
+    padding: 12px;
+  }
+
+  .pd-carousel-arrow {
+    width: 36px;
+    height: 36px;
+    font-size: 0.78rem;
+  }
+
+  .pd-carousel-arrow.left { left: 10px; }
+  .pd-carousel-arrow.right { right: 10px; }
+
+  .pd-lightbox {
+    padding: 20px 16px;
+  }
+
+  .pd-lightbox-nav {
+    width: 40px;
+    height: 40px;
+    font-size: 0.9rem;
+  }
+
+  .pd-lightbox-nav.prev { left: 8px; }
+  .pd-lightbox-nav.next { right: 8px; }
+
+  .pd-lightbox-close {
+    top: 12px;
+    right: 12px;
+    width: 38px;
+    height: 38px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pd-carousel-slide,
+  .pd-lightbox-content img {
+    transition: none;
+    animation: none;
+  }
+}
