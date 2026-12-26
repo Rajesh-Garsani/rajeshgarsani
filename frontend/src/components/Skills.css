@@ -15,32 +15,34 @@
   position: relative;
   z-index: 1;
   overflow: hidden;
+  width: 100%;
+  max-width: 100%;
 }
 
 .skills-section .container {
   max-width: 1120px;
   margin: 0 auto;
   padding: 0 20px;
+  width: 100%;
 }
 
 /* ===========================
-   1. FULL-WIDTH RANDOM SKILLS BAND
+   1. RANDOM SKILLS BAND (FIXED: no 100vw overflow)
    =========================== */
 .random-skills-marquee {
   position: relative;
-  width: 100vw;
-  margin-left: calc(50% - 50vw);
-  margin-bottom: 42px;
+  width: 100%; /* FIX: was 100vw + calc(50% - 50vw) causing mobile overflow */
+  max-width: 100%;
+  margin: 0 0 42px 0;
   padding: 18px 0;
   overflow: hidden;
 
-  background:
-    linear-gradient(
-      90deg,
-      rgba(16, 185, 129, 0.08) 0%,
-      rgba(6, 182, 212, 0.1) 45%,
-      rgba(139, 92, 246, 0.08) 100%
-    );
+  background: linear-gradient(
+    90deg,
+    rgba(16, 185, 129, 0.08) 0%,
+    rgba(6, 182, 212, 0.1) 45%,
+    rgba(139, 92, 246, 0.08) 100%
+  );
   border-top: 1px solid rgba(16, 185, 129, 0.22);
   border-bottom: 1px solid rgba(6, 182, 212, 0.22);
   box-shadow:
@@ -88,7 +90,6 @@
   to   { transform: translateX(-50%); }
 }
 
-/* Individual chip */
 .skill-marquee-pill {
   --chip-rgb: 16, 185, 129;
 
@@ -166,6 +167,8 @@
   align-items: center;
   gap: 12px;
   margin-bottom: 26px;
+  width: 100%;
+  max-width: 100%;
 }
 
 .category-nav-btn {
@@ -215,6 +218,8 @@
 
 .category-tabs-viewport {
   flex: 1 1 auto;
+  min-width: 0; /* FIX: allows flex child to shrink and scroll */
+  max-width: 100%;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -223,6 +228,7 @@
   padding: 6px 2px;
   scrollbar-width: none;
   -ms-overflow-style: none;
+  -webkit-overflow-scrolling: touch;
 }
 
 .category-tabs-viewport::-webkit-scrollbar {
@@ -248,7 +254,6 @@
   font-weight: 600;
 
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
-
   transition: all 0.25s ease;
 }
 
@@ -288,11 +293,14 @@
    =========================== */
 .skills-card-wrap {
   max-width: 960px;
+  width: 100%;
   margin: 0 auto;
 }
 
 .skill-category-card {
   position: relative;
+  width: 100%;
+  max-width: 100%;
   background: rgba(255, 255, 255, 0.5);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
@@ -384,12 +392,14 @@
   font-weight: 700;
   color: var(--secondary);
   letter-spacing: -0.01em;
+  overflow-wrap: break-word;
 }
 
 .skill-category-title-group p {
   margin: 0;
   font-size: 0.85rem;
   color: var(--gray);
+  overflow-wrap: break-word;
 }
 
 .skill-count {
@@ -418,12 +428,14 @@
   gap: 0.7rem;
   padding: 0.85rem 1.05rem;
   border-radius: 12px;
+  min-width: 0;
 
   background: rgba(255, 255, 255, 0.62);
   border: 1px solid rgba(15, 23, 42, 0.07);
   color: var(--secondary);
   font-size: 0.92rem;
   font-weight: 500;
+  overflow-wrap: break-word;
 
   transition: all 0.2s ease;
 }
@@ -568,15 +580,71 @@ body.dark-mode .skill-row:hover {
    RESPONSIVE
    =========================== */
 @media (max-width: 720px) {
-  .skills-section { padding: 60px 0 70px; }
-  .random-skills-marquee { padding: 14px 0; margin-bottom: 32px; }
-  .skill-marquee-pill { font-size: 0.82rem; padding: 8px 14px; gap: 7px; }
-  .skill-category-card { padding: 1.3rem 1.15rem 1.5rem; border-radius: 18px; }
-  .skill-grid { grid-template-columns: 1fr; }
-  .category-tab { padding: 8px 14px; font-size: 0.82rem; border-radius: 12px; }
-  .category-nav-btn { flex: 0 0 38px; width: 38px; height: 38px; font-size: 0.82rem; }
-  .skill-row { font-size: 0.86rem; padding: 0.72rem 0.85rem; }
-  .skill-category-icon { width: 40px; height: 40px; flex: 0 0 40px; }
+  .skills-section {
+    padding: 60px 0 70px;
+  }
+
+  .random-skills-marquee {
+    padding: 14px 0;
+    margin-bottom: 32px;
+  }
+
+  .skill-marquee-pill {
+    font-size: 0.82rem;
+    padding: 8px 14px;
+    gap: 7px;
+  }
+
+  .skill-category-card {
+    padding: 1.3rem 1.15rem 1.5rem;
+    border-radius: 18px;
+  }
+
+  .skill-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .category-nav-wrapper {
+    gap: 8px;
+  }
+
+  .category-tab {
+    padding: 8px 14px;
+    font-size: 0.82rem;
+    border-radius: 12px;
+  }
+
+  .category-nav-btn {
+    flex: 0 0 38px;
+    width: 38px;
+    height: 38px;
+    font-size: 0.82rem;
+  }
+
+  .skill-row {
+    font-size: 0.86rem;
+    padding: 0.72rem 0.85rem;
+  }
+
+  .skill-category-icon {
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+  }
+}
+
+@media (max-width: 380px) {
+  .skills-section .container {
+    padding: 0 14px;
+  }
+
+  .skill-category-card {
+    padding: 1.1rem 0.9rem 1.25rem;
+  }
+
+  .skill-category-header {
+    gap: 0.7rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
