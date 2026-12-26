@@ -137,6 +137,7 @@ function CheckIcon() {
 }
 
 function shuffleArray(arr) {
+  if (!Array.isArray(arr)) return [];
   const a = [...arr];
   for (let i = a.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -145,33 +146,74 @@ function shuffleArray(arr) {
   return a;
 }
 
-function Skills({ categories }) {
+function Skills({ categories, tech = [], prof = [] }) {
+  /* ---------- Normalize incoming categories safely ---------- */
   const normalized = useMemo(() => {
     if (Array.isArray(categories) && categories.length > 0) {
-      return categories.map((cat, idx) => ({
-        id: cat.id ?? cat.slug ?? idx,
-        name: cat.name ?? cat.title ?? "Category",
-        slug: cat.slug ?? `category-${idx}`,
-        icon: cat.icon || "fa-code",
-        description:
-          cat.description ||
-          "Documented technical capabilities in engineering cycles",
-        skills: (cat.skills || []).map((s, i) => ({
-          id: s.id ?? `${cat.slug || idx}-${i}`,
-          name: typeof s === "string" ? s : s.name,
-        })),
-      }));
+      return categories.map((cat, idx) => {
+        const rawSkills = Array.isArray(cat?.skills) ? cat.skills : [];
+        return {
+          id: cat?.id ?? cat?.slug ?? idx,
+          name: cat?.name ?? cat?.title ?? "Category",
+          slug: cat?.slug ?? `category-${idx}`,
+          icon: cat?.icon || "fa-code",
+          description:
+            cat?.description ||
+            "Documented technical capabilities in engineering cycles",
+          skills: rawSkills
+            .filter(Boolean)
+            .map((s, i) => ({
+              id: typeof s === "object" && s !== null ? (s.id ?? `${idx}-${i}`) : `${idx}-${i}`,
+              name: typeof s === "string" ? s : (s?.name ?? "Skill"),
+            })),
+        };
+      });
     }
-    return DEFAULT_CATEGORIES;
-  }, [categories]);
 
+    if (Array.isArray(tech) && tech.length > 0) {
+      return [
+        {
+          id: "technical",
+          name: "Technical Skills",
+          slug: "technical-skills",
+          icon: "fa-code",
+          description: "Languages, frameworks and tools",
+          skills: tech.filter(Boolean).map((s, i) => ({
+            id: s?.id ?? i,
+            name: s?.name ?? String(s),
+          })),
+        },
+      ];
+    }
+
+    if (Array.isArray(prof) && prof.length > 0) {
+      return [
+        {
+          id: "professional",
+          name: "Professional Skills",
+          slug: "professional-skills",
+          icon: "fa-lightbulb",
+          description: "Collaboration, communication and delivery",
+          skills: prof.filter(Boolean).map((s, i) => ({
+            id: s?.id ?? i,
+            name: s?.name ?? String(s),
+          })),
+        },
+      ];
+    }
+
+    return DEFAULT_CATEGORIES;
+  }, [categories, tech, prof]);
+
+  /* ---------- Flatten & shuffle for top marquee ---------- */
   const randomSkills = useMemo(() => {
     const seen = new Set();
     const flat = [];
 
     normalized.forEach((cat) => {
-      cat.skills.forEach((skill) => {
-        const key = skill.name.toLowerCase().trim();
+      const list = Array.isArray(cat?.skills) ? cat.skills : [];
+      list.forEach((skill) => {
+        const key = (skill?.name || "").toLowerCase().trim();
         if (!key || seen.has(key)) return;
         seen.add(key);
         flat.push({ id: `${cat.id}-${skill.id}`, name: skill.name });
@@ -185,10 +227,12 @@ function Skills({ categories }) {
     }));
   }, [normalized]);
 
+  /* ---------- Active category ---------- */
   const [activeId, setActiveId] = useState(normalized[0]?.id);
   const activeCategory =
     normalized.find((c) => c.id === activeId) || normalized[0];
 
+  /* ---------- Scroll buttons for category strip ---------- */
   const tabsViewportRef = useRef(null);
   const tabRefs = useRef({});
   const [canScrollLeft, setCanScrollLeft] = useState(false);
@@ -245,101 +289,105 @@ function Skills({ categories }) {
   };
 
   const marqueeDuration = Math.max(28, randomSkills.length * 1.6);
+  const activeSkills = Array.isArray(activeCategory?.skills)
+    ? activeCategory.skills
+    : [];
 
   return (
     <section id="skills" className="skills-section">
       {/* 1. Full-width top random skills band */}
-      <div
-        className="random-skills-marquee"
-        aria-label="All skills marquee"
-      >
-        <div
-          className="random-skills-track"
-          style={{ "--random-duration": `${marqueeDuration}s` }}
-        >
-          <div className="random-skills-group">
-            {randomSkills.map((skill, idx) => (
-              <span
-                className="skill-marquee-pill"
-                key={`a-${skill.id}-${idx}`}
-                style={{ "--chip-rgb": skill.accent }}
-              >
-                <span className="skill-marquee-dot" />
-                {skill.name}
-              </span>
-            ))}
-          </div>
-          <div className="random-skills-group" aria-hidden="true">
-            {randomSkills.map((skill, idx) => (
-              <span
-                className="skill-marquee-pill"
-                key={`b-${skill.id}-${idx}`}
-                style={{ "--chip-rgb": skill.accent }}
-              >
-                <span className="skill-marquee-dot" />
-                {skill.name}
-              </span>
-            ))}
+      {randomSkills.length > 0 && (
+        <div className="random-skills-marquee" aria-label="All skills marquee">
+          <div
+            className="random-skills-track"
+            style={{ "--random-duration": `${marqueeDuration}s` }}
+          >
+            <div className="random-skills-group">
+              {randomSkills.map((skill, idx) => (
+                <span
+                  className="skill-marquee-pill"
+                  key={`a-${skill.id}-${idx}`}
+                  style={{ "--chip-rgb": skill.accent }}
+                >
+                  <span className="skill-marquee-dot" />
+                  {skill.name}
+                </span>
+              ))}
+            </div>
+            <div className="random-skills-group" aria-hidden="true">
+              {randomSkills.map((skill, idx) => (
+                <span
+                  className="skill-marquee-pill"
+                  key={`b-${skill.id}-${idx}`}
+                  style={{ "--chip-rgb": skill.accent }}
+                >
+                  <span className="skill-marquee-dot" />
+                  {skill.name}
+                </span>
+              ))}
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
       <div className="container">
         <div className="section-title">
           <h2>My Tech Stack</h2>
         </div>
 
-        {/* 2. Categories strip with manual < > navigation */}
-        <div className="category-nav-wrapper">
-          <button
-            type="button"
-            className="category-nav-btn"
-            onClick={() => scrollTabs("prev")}
-            disabled={!canScrollLeft}
-            aria-label="Scroll categories left"
-          >
-            <i className="fas fa-chevron-left" />
-          </button>
+        {/* 2. Categories strip with manual < > buttons */}
+        {normalized.length > 0 && (
+          <div className="category-nav-wrapper">
+            <button
+              type="button"
+              className="category-nav-btn"
+              onClick={() => scrollTabs("prev")}
+              disabled={!canScrollLeft}
+              aria-label="Scroll categories left"
+            >
+              <i className="fas fa-chevron-left" />
+            </button>
 
-          <div
-            className="category-tabs-viewport"
-            ref={tabsViewportRef}
-            role="tablist"
-            aria-label="Skill categories"
-          >
-            {normalized.map((cat) => {
-              const isActive = cat.id === activeCategory?.id;
-              return (
-                <button
-                  type="button"
-                  key={cat.id}
-                  ref={(el) => {
-                    if (el) tabRefs.current[cat.id] = el;
-                  }}
-                  role="tab"
-                  aria-selected={isActive}
-                  className={`category-tab ${isActive ? "is-active" : ""}`}
-                  onClick={() => setActiveId(cat.id)}
-                >
-                  <i className={`fas ${cat.icon}`} aria-hidden="true" />
-                  <span>{cat.name}</span>
-                </button>
-              );
-            })}
+            <div
+              className="category-tabs-viewport"
+              ref={tabsViewportRef}
+              role="tablist"
+              aria-label="Skill categories"
+            >
+              {normalized.map((cat) => {
+                const isActive = cat.id === activeCategory?.id;
+                return (
+                  <button
+                    type="button"
+                    key={cat.id}
+                    ref={(el) => {
+                      if (el) tabRefs.current[cat.id] = el;
+                    }}
+                    role="tab"
+                    aria-selected={isActive}
+                    className={`category-tab ${isActive ? "is-active" : ""}`}
+                    onClick={() => setActiveId(cat.id)}
+                  >
+                    <i className={`fas ${cat.icon}`} aria-hidden="true" />
+                    <span>{cat.name}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              className="category-nav-btn"
+              onClick={() => scrollTabs("next")}
+              disabled={!canScrollRight}
+              aria-label="Scroll categories right"
+            >
+              <i className="fas fa-chevron-right" />
+            </button>
           </div>
+        )}
 
-          <button
-            type="button"
-            className="category-nav-btn"
-            onClick={() => scrollTabs("next")}
-            disabled={!canScrollRight}
-            aria-label="Scroll categories right"
-          >
-            <i className="fas fa-chevron-right" />
-          </button>
-        </div>
-
-        {/* 3. Active category card */}
+        {/* 3. Active category skills card */}
         {activeCategory && (
           <div className="skills-card-wrap">
             <article className="skill-category-card" key={activeCategory.id}>
@@ -351,19 +399,23 @@ function Skills({ categories }) {
                   <h3>{activeCategory.name}</h3>
                   <p>{activeCategory.description}</p>
                 </div>
-                <span className="skill-count">
-                  {activeCategory.skills.length}
-                </span>
+                <span className="skill-count">{activeSkills.length}</span>
               </div>
 
-              <div className="skill-grid">
-                {activeCategory.skills.map((skill) => (
-                  <div className="skill-row" key={skill.id}>
-                    <CheckIcon />
-                    <span>{skill.name}</span>
-                  </div>
-                ))}
-              </div>
+              {activeSkills.length > 0 ? (
+                <div className="skill-grid">
+                  {activeSkills.map((skill) => (
+                    <div className="skill-row" key={skill.id}>
+                      <CheckIcon />
+                      <span>{skill.name}</span>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p style={{ color: "var(--gray)", textAlign: "center", padding: "1rem 0" }}>
+                  No skills listed in this category yet.
+                </p>
+              )}
             </article>
           </div>
         )}
