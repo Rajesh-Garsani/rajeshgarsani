@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 
-const HEADER_OFFSET = 82; // 76px header + 6px breathing room
+const HEADER_OFFSET = 90;
 
 function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -11,7 +11,7 @@ function Navbar() {
   const location = useLocation();
   const navigate = useNavigate();
 
-  /* ---------- theme ---------- */
+  /* ---------- Theme ---------- */
   useEffect(() => {
     const savedTheme = localStorage.getItem('portfolio-theme');
     if (savedTheme === 'dark') {
@@ -20,27 +20,25 @@ function Navbar() {
     }
   }, []);
 
-  /* ---------- header shrink on scroll ---------- */
+  /* ---------- Header shrink on scroll ---------- */
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 30);
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  /* ---------- scroll helper ---------- */
+  /* ---------- Scroll helper ---------- */
   const scrollToSection = useCallback((id) => {
     const el = document.getElementById(id);
     if (!el) return;
-    const y =
-      el.getBoundingClientRect().top + window.pageYOffset - HEADER_OFFSET;
+    const y = el.getBoundingClientRect().top + window.pageYOffset - HEADER_OFFSET;
     window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
   }, []);
 
-  /* ---------- scroll after route change / hash change ---------- */
+  /* ---------- Scroll after route/hash change ---------- */
   useEffect(() => {
     if (location.pathname === '/' && location.hash) {
       const id = location.hash.replace('#', '');
-      // wait for route sections to mount
       const timer = setTimeout(() => scrollToSection(id), 120);
       return () => clearTimeout(timer);
     }
@@ -64,18 +62,14 @@ function Navbar() {
     }
   };
 
-  /* ---------- nav link click handler ---------- */
   const handleSectionClick = (e, sectionId) => {
     e.preventDefault();
     closeMenu();
 
-    // If we're already on the home route, scroll directly (smooth)
     if (location.pathname === '/') {
       scrollToSection(sectionId);
-      // update URL hash without re-triggering jump
       window.history.replaceState(null, '', `/#${sectionId}`);
     } else {
-      // Coming from /services -> go home with hash
       navigate(`/#${sectionId}`);
     }
   };
@@ -103,39 +97,42 @@ function Navbar() {
 
           <div className="nav-right">
             <ul className={`nav-links ${isMenuOpen ? 'active' : ''}`} id="nav-links">
+              {/* 1. Home */}
               <li>
-                <a
-                  href="/#home"
-                  onClick={(e) => handleSectionClick(e, 'home')}
-                >
+                <a href="/#home" onClick={(e) => handleSectionClick(e, 'home')}>
                   Home
                 </a>
               </li>
+
+              {/* 2. About */}
               <li>
-                <a
-                  href="/#about"
-                  onClick={(e) => handleSectionClick(e, 'about')}
-                >
+                <a href="/#about" onClick={(e) => handleSectionClick(e, 'about')}>
                   About
                 </a>
               </li>
-              <li>
-                <a
-                   href="/#experience"
-                   onClick={(e) => handleSectionClick(e, 'experience')}
-                >
-                  Experience
 
-                </a>
-              </li>
+              {/* 3. Skills */}
               <li>
-                <a
-                  href="/#skills"
-                  onClick={(e) => handleSectionClick(e, 'skills')}
-                >
+                <a href="/#skills" onClick={(e) => handleSectionClick(e, 'skills')}>
                   Skills
                 </a>
               </li>
+
+              {/* 4. Experience */}
+              <li>
+                <a href="/#experience" onClick={(e) => handleSectionClick(e, 'experience')}>
+                  Experience
+                </a>
+              </li>
+
+              {/* 5. Projects */}
+              <li>
+                <a href="/#projects" onClick={(e) => handleSectionClick(e, 'projects')}>
+                  Projects
+                </a>
+              </li>
+
+              {/* 6. Services */}
               <li>
                 <Link
                   to="/services"
@@ -145,19 +142,10 @@ function Navbar() {
                   Services
                 </Link>
               </li>
+
+              {/* 7. Contact */}
               <li>
-                <a
-                  href="/#projects"
-                  onClick={(e) => handleSectionClick(e, 'projects')}
-                >
-                  Projects
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/#contact"
-                  onClick={(e) => handleSectionClick(e, 'contact')}
-                >
+                <a href="/#contact" onClick={(e) => handleSectionClick(e, 'contact')}>
                   Contact
                 </a>
               </li>
