@@ -10,7 +10,6 @@ import Contact from './components/Contact';
 import Footer from './components/Footer';
 import ProjectDetail from './components/ProjectDetail';
 import Services from './components/Services';
-import WhatsAppButton from './components/WhatsAppButton';
 import ChatBot from './components/ChatBot';
 
 const API_BASE =
@@ -57,7 +56,6 @@ function App() {
       <ScrollToTop />
       <Navbar />
       <ChatBot />
-      <WhatsAppButton phone={data.profile.phone} />
 
       <Routes>
         <Route
