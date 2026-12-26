@@ -4,8 +4,8 @@ import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-route
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import About from './components/About';
-import Experience from './components/Experience';
 import Skills from './components/Skills';
+import Experience from './components/Experience';
 import Projects from './components/Projects';
 import Contact from './components/Contact';
 import Footer from './components/Footer';
@@ -65,8 +65,8 @@ function App() {
             <>
               <Hero profile={data.profile} />
               <About profile={data.profile} />
-              <Experience experiences={data.experiences || []} />
               <Skills categories={data.skill_categories || []} />
+              <Experience experiences={data.experiences || []} />
               <Projects projects={data.projects || []} />
               <Contact profile={data.profile} socials={data.social_links || []} />
             </>
