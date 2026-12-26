@@ -2,6 +2,9 @@ import React, { useState, useRef, useEffect } from "react";
 import axios from "axios";
 import "./ChatBot.css";
 
+const API_BASE =
+  process.env.REACT_APP_API_URL?.replace(/\/$/, "") || "http://127.0.0.1:8000";
+
 const QUICK_PROMPTS = [
   "What are your skills?",
   "Show me your projects",
@@ -178,7 +181,7 @@ function ChatBot() {
     setLoading(true);
 
     try {
-      const res = await axios.post("http://127.0.0.1:8000/api/chat/", {
+      const res = await axios.post(`${API_BASE}/api/chat/`, {
         message: text,
       });
       setMessages((prev) => [
