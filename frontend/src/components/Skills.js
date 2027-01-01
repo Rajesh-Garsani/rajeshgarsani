@@ -525,7 +525,8 @@ function Skills({ categories, tech = [], prof = [] }) {
                   <p>{activeCategory.description}</p>
                 </div>
                 <span className="skill-count">
-                  {activeSkills.length} {activeSkills.length === 1 ? "skill" : "skills"}
+                  {activeSkills.length}{" "}
+                  {activeSkills.length === 1 ? "skill" : "skills"}
                 </span>
               </div>
 
