@@ -118,7 +118,7 @@ const SIMPLE = "https://cdn.simpleicons.org";
    Auto-resolve tech logo & brand color from skill name
    ========================================================= */
 function resolveSkillLogo(rawName = "") {
-  const n = rawName.toLowerCase().trim();
+  const n = String(rawName).toLowerCase().trim();
 
   const rules = [
     { test: /django rest|drf/, url: `${SIMPLE}/django/0C4B33`, color: "12, 75, 51", invertDark: false },
@@ -132,7 +132,7 @@ function resolveSkillLogo(rawName = "") {
     { test: /tailwind/, url: `${DEVICON}/tailwindcss/tailwindcss-original.svg`, color: "6, 182, 212", invertDark: false },
     { test: /bootstrap/, url: `${DEVICON}/bootstrap/bootstrap-original.svg`, color: "121, 82, 179", invertDark: false },
     { test: /postgres/, url: `${DEVICON}/postgresql/postgresql-original.svg`, color: "65, 105, 225", invertDark: false },
-    { test: /sqlite/, url: `${DEVICON}/sqlite/sqlite-original.svg`, color: 6, color: "4, 116, 139", invertDark: false },
+    { test: /sqlite/, url: `${DEVICON}/sqlite/sqlite-original.svg`, color: "4, 116, 139", invertDark: false },
     { test: /mongo/, url: `${DEVICON}/mongodb/mongodb-original.svg`, color: "71, 162, 72", invertDark: false },
     { test: /redis/, url: `${DEVICON}/redis/redis-original.svg`, color: "220, 56, 45", invertDark: false },
     { test: /celery/, url: `${SIMPLE}/celery/37814A`, color: "55, 129, 74", invertDark: false },
@@ -148,12 +148,12 @@ function resolveSkillLogo(rawName = "") {
     { test: /vercel/, url: `${SIMPLE}/vercel/000000`, color: "15, 23, 42", invertDark: true },
     { test: /jwt|auth/, url: `${SIMPLE}/jsonwebtokens/D63AFF`, color: "139, 92, 246", invertDark: false },
     { test: /rest|api/, url: `${SIMPLE}/openapiinitiative/6BA539`, color: "16, 185, 129", invertDark: false },
-    { test: /mongo|database|query|index|orm/, url: `${SIMPLE}/databricks/FF3621`, color: "16, 185, 129", invertDark: false },
     { test: /test|code review/, url: `${SIMPLE}/pytest/0A9EDC`, color: "6, 182, 212", invertDark: false },
     { test: /socket/, url: `${SIMPLE}/socketdotio/010101`, color: "15, 23, 42", invertDark: true },
   ];
 
-  for (const rule of rules) {
+  for (let i = 0; i < rules.length; i++) {
+    const rule = rules[i];
     if (rule.test.test(n)) {
       return {
         url: rule.url,
@@ -171,7 +171,7 @@ function resolveSkillLogo(rawName = "") {
 }
 
 /* =========================================================
-   Distinct Category SVG Icons (replaces generic </>)
+   Distinct Category SVG Icons
    ========================================================= */
 function CategoryIcon({ category }) {
   const key = `${category?.slug || ""} ${category?.name || ""}`.toLowerCase();
@@ -253,7 +253,6 @@ function CheckIcon() {
   );
 }
 
-/* Skill Logo Image with graceful fallback */
 function SkillLogo({ name, size = 18 }) {
   const [failed, setFailed] = useState(false);
   const logo = useMemo(() => resolveSkillLogo(name), [name]);
@@ -301,7 +300,6 @@ function shuffleArray(arr) {
 }
 
 function Skills({ categories, tech = [], prof = [] }) {
-  /* ---------- Normalize incoming categories safely ---------- */
   const normalized = useMemo(() => {
     if (Array.isArray(categories) && categories.length > 0) {
       return categories.map((cat, idx) => {
@@ -359,7 +357,6 @@ function Skills({ categories, tech = [], prof = [] }) {
     return DEFAULT_CATEGORIES;
   }, [categories, tech, prof]);
 
-  /* ---------- Flatten unique skills for bottom marquee ---------- */
   const allMarqueeSkills = useMemo(() => {
     const seen = new Set();
     const flat = [];
@@ -389,12 +386,10 @@ function Skills({ categories, tech = [], prof = [] }) {
     });
   }, [normalized]);
 
-  /* ---------- Active category ---------- */
   const [activeId, setActiveId] = useState(normalized[0]?.id);
   const activeCategory =
     normalized.find((c) => c.id === activeId) || normalized[0];
 
-  /* ---------- Scroll controls for category strip ---------- */
   const tabsViewportRef = useRef(null);
   const tabRefs = useRef({});
   const [canScrollLeft, setCanScrollLeft] = useState(false);
@@ -465,7 +460,6 @@ function Skills({ categories, tech = [], prof = [] }) {
           </p>
         </div>
 
-        {/* 1. Category Tabs Strip */}
         {normalized.length > 0 && (
           <div className="category-nav-wrapper">
             <button
@@ -519,7 +513,6 @@ function Skills({ categories, tech = [], prof = [] }) {
           </div>
         )}
 
-        {/* 2. Active Category Skill Card */}
         {activeCategory && (
           <div className="skills-card-wrap">
             <article className="skill-category-card" key={activeCategory.id}>
@@ -565,7 +558,6 @@ function Skills({ categories, tech = [], prof = [] }) {
         )}
       </div>
 
-      {/* 3. Continuous Moving Skills Band (with auto tech logos) — BELOW cards */}
       {allMarqueeSkills.length > 0 && (
         <div className="skills-marquee-band" aria-label="All technologies">
           <div
