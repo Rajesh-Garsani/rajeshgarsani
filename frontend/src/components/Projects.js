@@ -5,14 +5,13 @@ import "./Projects.css";
 /* Clean CKEditor HTML + decode entities like &nbsp; into readable text */
 function cleanDescription(raw = "") {
   if (!raw) return "";
-  let text = String(raw)
+  const text = String(raw)
     .replace(/<br\s*\/?>/gi, " ")
     .replace(/<\/p>\s*<p[^>]*>/gi, " ")
     .replace(/<\/div>\s*<div[^>]*>/gi, " ")
     .replace(/<li[^>]*>/gi, " • ")
     .replace(/<[^>]+>/g, "");
 
-  // Decode HTML entities safely
   const txt = document.createElement("textarea");
   txt.innerHTML = text;
   return txt.value
@@ -35,7 +34,11 @@ function getProjectTags(project) {
 }
 
 function Projects({ projects = [] }) {
-  const list = Array.isArray(projects) ? projects : [];
+  // FIX: memoize fallback array so useMemo dependencies are stable
+  const list = useMemo(
+    () => (Array.isArray(projects) ? projects : []),
+    [projects]
+  );
 
   const viewportRef = useRef(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
@@ -83,8 +86,6 @@ function Projects({ projects = [] }) {
     });
   };
 
-  // Show < > buttons automatically when there are more than 3 projects
-  // OR when the cards overflow on smaller screens
   const showArrows = list.length > 3 || hasOverflow;
 
   const preparedProjects = useMemo(
