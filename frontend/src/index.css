@@ -824,15 +824,19 @@ body.dark-mode .hero-badge {
 }
 
 /* =========================================
-   PROJECTS
+   PROJECTS — EQUAL HEIGHT CARDS + ALIGNED BUTTONS
    ========================================= */
 .projects-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
     gap: 30px;
+    align-items: stretch; /* every card in a row gets same height */
 }
 
 .project-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%; /* fill the grid cell height */
     background: white;
     border-radius: 14px;
     overflow: hidden;
@@ -847,7 +851,8 @@ body.dark-mode .hero-badge {
 }
 
 .project-img {
-    height: 240px;
+    height: 220px;
+    flex-shrink: 0; /* keeps all card image heights identical */
     overflow: hidden;
 }
 
@@ -863,20 +868,35 @@ body.dark-mode .hero-badge {
 }
 
 .project-content {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto; /* takes remaining card height */
     padding: 24px;
 }
 
 .project-content h3 {
-    font-size: 1.4rem;
+    font-size: 1.35rem;
+    line-height: 1.3;
     margin-bottom: 10px;
     color: var(--secondary);
     overflow-wrap: break-word;
+    /* Optional: keep titles to max 2 lines so cards align even tighter */
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: 2.6em;
 }
 
 .project-content p {
     color: var(--gray);
     margin-bottom: 18px;
     overflow-wrap: break-word;
+    /* Optional: keep description to 3 lines */
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
 }
 
 .project-tags {
@@ -884,6 +904,7 @@ body.dark-mode .hero-badge {
     flex-wrap: wrap;
     gap: 8px;
     margin-bottom: 18px;
+    align-content: flex-start;
 }
 
 .project-tag {
@@ -895,12 +916,19 @@ body.dark-mode .hero-badge {
     font-weight: 600;
 }
 
+/* THIS pushes the View Details button to the bottom of every card */
 .project-links {
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
+    margin-top: auto;
+    padding-top: 8px;
 }
 
+.project-links .btn {
+    width: 100%; /* makes "View Details" uniform width across cards */
+    text-align: center;
+}
 /* =========================================
    CONTACT
    ========================================= */
