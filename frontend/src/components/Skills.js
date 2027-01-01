@@ -2,11 +2,11 @@ import React, { useMemo, useRef, useState, useEffect, useCallback } from "react"
 import "./Skills.css";
 
 const ACCENT_PALETTE = [
-  "16, 185, 129",   // emerald
-  "6, 182, 212",    // cyan
-  "139, 92, 246",   // violet
-  "245, 158, 11",   // amber
-  "236, 72, 153",   // rose
+  "16, 185, 129", // emerald
+  "6, 182, 212",  // cyan
+  "20, 184, 166", // teal
+  "59, 130, 246", // blue
+  "139, 92, 246", // violet
 ];
 
 const DEFAULT_CATEGORIES = [
@@ -14,8 +14,7 @@ const DEFAULT_CATEGORIES = [
     id: "backend",
     name: "Backend Development",
     slug: "backend-development",
-    icon: "fa-code",
-    description: "Documented technical capabilities in engineering cycles",
+    description: "APIs, authentication, and server-side architecture",
     skills: [
       { id: "b1", name: "Python" },
       { id: "b2", name: "Django" },
@@ -31,8 +30,7 @@ const DEFAULT_CATEGORIES = [
     id: "async",
     name: "Asynchronous Processing & Caching",
     slug: "async-caching",
-    icon: "fa-bolt",
-    description: "Background tasks, queues and real-time channels",
+    description: "Background tasks, queues, and real-time channels",
     skills: [
       { id: "a1", name: "Celery" },
       { id: "a2", name: "Redis" },
@@ -45,7 +43,6 @@ const DEFAULT_CATEGORIES = [
     id: "frontend",
     name: "Frontend Development",
     slug: "frontend-development",
-    icon: "fa-laptop-code",
     description: "Modern interfaces built with React and CSS",
     skills: [
       { id: "f1", name: "React.js" },
@@ -60,8 +57,7 @@ const DEFAULT_CATEGORIES = [
     id: "databases",
     name: "Databases",
     slug: "databases",
-    icon: "fa-database",
-    description: "Modeling, querying and optimization",
+    description: "Modeling, querying, and performance optimization",
     skills: [
       { id: "d1", name: "PostgreSQL" },
       { id: "d2", name: "SQLite" },
@@ -76,7 +72,6 @@ const DEFAULT_CATEGORIES = [
     id: "scraping",
     name: "Web Scraping & Automation",
     slug: "web-scraping",
-    icon: "fa-globe",
     description: "Data extraction and workflow automation",
     skills: [
       { id: "w1", name: "Requests" },
@@ -89,8 +84,7 @@ const DEFAULT_CATEGORIES = [
     id: "tools",
     name: "Tools & Technologies",
     slug: "tools-technologies",
-    icon: "fa-tools",
-    description: "Version control, deployment and integrations",
+    description: "Version control, deployment, and integrations",
     skills: [
       { id: "t1", name: "Git" },
       { id: "t2", name: "GitHub" },
@@ -105,7 +99,6 @@ const DEFAULT_CATEGORIES = [
     id: "core",
     name: "Core Competencies",
     slug: "core-competencies",
-    icon: "fa-lightbulb",
     description: "Engineering fundamentals and problem solving",
     skills: [
       { id: "c1", name: "Object-Oriented Programming" },
@@ -118,6 +111,131 @@ const DEFAULT_CATEGORIES = [
   },
 ];
 
+const DEVICON = "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons";
+const SIMPLE = "https://cdn.simpleicons.org";
+
+/* =========================================================
+   Auto-resolve tech logo & brand color from skill name
+   ========================================================= */
+function resolveSkillLogo(rawName = "") {
+  const n = rawName.toLowerCase().trim();
+
+  const rules = [
+    { test: /django rest|drf/, url: `${SIMPLE}/django/0C4B33`, color: "12, 75, 51", invertDark: false },
+    { test: /django channels|websocket/, url: `${SIMPLE}/socketdotio/010101`, color: "15, 23, 42", invertDark: true },
+    { test: /django orm|django/, url: `${DEVICON}/django/django-plain.svg`, color: "12, 75, 51", invertDark: false },
+    { test: /pythonanywhere|python/, url: `${DEVICON}/python/python-original.svg`, color: "55, 118, 171", invertDark: false },
+    { test: /react/, url: `${DEVICON}/react/react-original.svg`, color: "8, 145, 178", invertDark: false },
+    { test: /javascript|es6/, url: `${DEVICON}/javascript/javascript-original.svg`, color: "202, 138, 4", invertDark: false },
+    { test: /html5|html/, url: `${DEVICON}/html5/html5-original.svg`, color: "227, 79, 38", invertDark: false },
+    { test: /css3|css/, url: `${DEVICON}/css3/css3-original.svg`, color: "21, 114, 182", invertDark: false },
+    { test: /tailwind/, url: `${DEVICON}/tailwindcss/tailwindcss-original.svg`, color: "6, 182, 212", invertDark: false },
+    { test: /bootstrap/, url: `${DEVICON}/bootstrap/bootstrap-original.svg`, color: "121, 82, 179", invertDark: false },
+    { test: /postgres/, url: `${DEVICON}/postgresql/postgresql-original.svg`, color: "65, 105, 225", invertDark: false },
+    { test: /sqlite/, url: `${DEVICON}/sqlite/sqlite-original.svg`, color: 6, color: "4, 116, 139", invertDark: false },
+    { test: /mongo/, url: `${DEVICON}/mongodb/mongodb-original.svg`, color: "71, 162, 72", invertDark: false },
+    { test: /redis/, url: `${DEVICON}/redis/redis-original.svg`, color: "220, 56, 45", invertDark: false },
+    { test: /celery/, url: `${SIMPLE}/celery/37814A`, color: "55, 129, 74", invertDark: false },
+    { test: /scrapy/, url: `${SIMPLE}/scrapy/60A839`, color: "96, 168, 57", invertDark: false },
+    { test: /selenium/, url: `${DEVICON}/selenium/selenium-original.svg`, color: "67, 176, 42", invertDark: false },
+    { test: /beautifulsoup/, url: `${SIMPLE}/python/3776AB`, color: "55, 118, 171", invertDark: false },
+    { test: /requests/, url: `${SIMPLE}/curl/073551`, color: "7, 53, 81", invertDark: false },
+    { test: /git\b|github/, url: `${DEVICON}/github/github-original.svg`, color: "51, 65, 85", invertDark: true },
+    { test: /git/, url: `${DEVICON}/git/git-original.svg`, color: "240, 80, 50", invertDark: false },
+    { test: /ci\/cd|github actions/, url: `${SIMPLE}/githubactions/2088FF`, color: "32, 136, 255", invertDark: false },
+    { test: /n8n/, url: `${SIMPLE}/n8n/EA4B71`, color: "234, 75, 113", invertDark: false },
+    { test: /apify/, url: `${SIMPLE}/apify/97D7FF`, color: "14, 165, 233", invertDark: false },
+    { test: /vercel/, url: `${SIMPLE}/vercel/000000`, color: "15, 23, 42", invertDark: true },
+    { test: /jwt|auth/, url: `${SIMPLE}/jsonwebtokens/D63AFF`, color: "139, 92, 246", invertDark: false },
+    { test: /rest|api/, url: `${SIMPLE}/openapiinitiative/6BA539`, color: "16, 185, 129", invertDark: false },
+    { test: /mongo|database|query|index|orm/, url: `${SIMPLE}/databricks/FF3621`, color: "16, 185, 129", invertDark: false },
+    { test: /test|code review/, url: `${SIMPLE}/pytest/0A9EDC`, color: "6, 182, 212", invertDark: false },
+    { test: /socket/, url: `${SIMPLE}/socketdotio/010101`, color: "15, 23, 42", invertDark: true },
+  ];
+
+  for (const rule of rules) {
+    if (rule.test.test(n)) {
+      return {
+        url: rule.url,
+        color: rule.color,
+        invertDark: rule.invertDark || false,
+      };
+    }
+  }
+
+  return {
+    url: null,
+    color: "16, 185, 129",
+    invertDark: false,
+  };
+}
+
+/* =========================================================
+   Distinct Category SVG Icons (replaces generic </>)
+   ========================================================= */
+function CategoryIcon({ category }) {
+  const key = `${category?.slug || ""} ${category?.name || ""}`.toLowerCase();
+
+  if (key.includes("back") || key.includes("server")) {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="3" y="4" width="18" height="6" rx="2" />
+        <rect x="3" y="14" width="18" height="6" rx="2" />
+        <line x1="7" y1="7" x2="7.01" y2="7" />
+        <line x1="7" y1="17" x2="7.01" y2="17" />
+      </svg>
+    );
+  }
+  if (key.includes("async") || key.includes("cache") || key.includes("queue")) {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <polygon points="13 2 4 14 12 14 11 22 20 10 12 10 13 2" />
+      </svg>
+    );
+  }
+  if (key.includes("front") || key.includes("ui")) {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="2" y="3" width="20" height="14" rx="2" />
+        <line x1="8" y1="21" x2="16" y2="21" />
+        <line x1="12" y1="17" x2="12" y2="21" />
+      </svg>
+    );
+  }
+  if (key.includes("data")) {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <ellipse cx="12" cy="5" rx="9" ry="3" />
+        <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3" />
+        <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" />
+      </svg>
+    );
+  }
+  if (key.includes("scrap") || key.includes("auto")) {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="12" cy="12" r="10" />
+        <line x1="2" y1="12" x2="22" y2="12" />
+        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+      </svg>
+    );
+  }
+  if (key.includes("tool")) {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M9 18h6" />
+      <path d="M10 22h4" />
+      <path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2V17h6v-.3c0-.8.4-1.5 1-2A7 7 0 0 0 12 2z" />
+    </svg>
+  );
+}
+
 function CheckIcon() {
   return (
     <svg
@@ -125,14 +243,50 @@ function CheckIcon() {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="2"
+      strokeWidth="2.2"
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
     >
-      <circle cx="12" cy="12" r="9" />
-      <path d="M8.5 12.2l2.3 2.3 4.7-4.8" />
+      <polyline points="20 6 9 17 4 12" />
     </svg>
+  );
+}
+
+/* Skill Logo Image with graceful fallback */
+function SkillLogo({ name, size = 18 }) {
+  const [failed, setFailed] = useState(false);
+  const logo = useMemo(() => resolveSkillLogo(name), [name]);
+
+  if (!logo.url || failed) {
+    return (
+      <span
+        className="skill-logo-fallback"
+        style={{
+          width: size,
+          height: size,
+          background: `rgba(${logo.color}, 0.18)`,
+          color: `rgb(${logo.color})`,
+          fontSize: Math.max(10, size * 0.58),
+        }}
+        aria-hidden="true"
+      >
+        {String(name || "?").trim().charAt(0).toUpperCase()}
+      </span>
+    );
+  }
+
+  return (
+    <img
+      src={logo.url}
+      alt=""
+      width={size}
+      height={size}
+      loading="lazy"
+      className={`skill-logo-img ${logo.invertDark ? "invert-dark" : ""}`}
+      style={{ width: size, height: size }}
+      onError={() => setFailed(true)}
+    />
   );
 }
 
@@ -156,15 +310,17 @@ function Skills({ categories, tech = [], prof = [] }) {
           id: cat?.id ?? cat?.slug ?? idx,
           name: cat?.name ?? cat?.title ?? "Category",
           slug: cat?.slug ?? `category-${idx}`,
-          icon: cat?.icon || "fa-code",
           description:
             cat?.description ||
             "Documented technical capabilities in engineering cycles",
           skills: rawSkills
             .filter(Boolean)
             .map((s, i) => ({
-              id: typeof s === "object" && s !== null ? (s.id ?? `${idx}-${i}`) : `${idx}-${i}`,
-              name: typeof s === "string" ? s : (s?.name ?? "Skill"),
+              id:
+                typeof s === "object" && s !== null
+                  ? s.id ?? `${idx}-${i}`
+                  : `${idx}-${i}`,
+              name: typeof s === "string" ? s : s?.name ?? "Skill",
             })),
         };
       });
@@ -176,7 +332,6 @@ function Skills({ categories, tech = [], prof = [] }) {
           id: "technical",
           name: "Technical Skills",
           slug: "technical-skills",
-          icon: "fa-code",
           description: "Languages, frameworks and tools",
           skills: tech.filter(Boolean).map((s, i) => ({
             id: s?.id ?? i,
@@ -192,7 +347,6 @@ function Skills({ categories, tech = [], prof = [] }) {
           id: "professional",
           name: "Professional Skills",
           slug: "professional-skills",
-          icon: "fa-lightbulb",
           description: "Collaboration, communication and delivery",
           skills: prof.filter(Boolean).map((s, i) => ({
             id: s?.id ?? i,
@@ -205,8 +359,8 @@ function Skills({ categories, tech = [], prof = [] }) {
     return DEFAULT_CATEGORIES;
   }, [categories, tech, prof]);
 
-  /* ---------- Flatten & shuffle for top marquee ---------- */
-  const randomSkills = useMemo(() => {
+  /* ---------- Flatten unique skills for bottom marquee ---------- */
+  const allMarqueeSkills = useMemo(() => {
     const seen = new Set();
     const flat = [];
 
@@ -216,15 +370,23 @@ function Skills({ categories, tech = [], prof = [] }) {
         const key = (skill?.name || "").toLowerCase().trim();
         if (!key || seen.has(key)) return;
         seen.add(key);
-        flat.push({ id: `${cat.id}-${skill.id}`, name: skill.name });
+        flat.push({
+          id: `${cat.id}-${skill.id}`,
+          name: skill.name,
+        });
       });
     });
 
     const shuffled = shuffleArray(flat);
-    return shuffled.map((item, idx) => ({
-      ...item,
-      accent: ACCENT_PALETTE[idx % ACCENT_PALETTE.length],
-    }));
+    return shuffled.map((item, idx) => {
+      const logo = resolveSkillLogo(item.name);
+      return {
+        ...item,
+        accent: ACCENT_PALETTE[idx % ACCENT_PALETTE.length],
+        brandColor: logo.color,
+        invertDark: logo.invertDark,
+      };
+    });
   }, [normalized]);
 
   /* ---------- Active category ---------- */
@@ -232,7 +394,7 @@ function Skills({ categories, tech = [], prof = [] }) {
   const activeCategory =
     normalized.find((c) => c.id === activeId) || normalized[0];
 
-  /* ---------- Scroll buttons for category strip ---------- */
+  /* ---------- Scroll controls for category strip ---------- */
   const tabsViewportRef = useRef(null);
   const tabRefs = useRef({});
   const [canScrollLeft, setCanScrollLeft] = useState(false);
@@ -288,54 +450,22 @@ function Skills({ categories, tech = [], prof = [] }) {
     });
   };
 
-  const marqueeDuration = Math.max(28, randomSkills.length * 1.6);
+  const marqueeDuration = Math.max(32, allMarqueeSkills.length * 1.9);
   const activeSkills = Array.isArray(activeCategory?.skills)
     ? activeCategory.skills
     : [];
 
   return (
     <section id="skills" className="skills-section">
-      {/* 1. Full-width top random skills band */}
-      {randomSkills.length > 0 && (
-        <div className="random-skills-marquee" aria-label="All skills marquee">
-          <div
-            className="random-skills-track"
-            style={{ "--random-duration": `${marqueeDuration}s` }}
-          >
-            <div className="random-skills-group">
-              {randomSkills.map((skill, idx) => (
-                <span
-                  className="skill-marquee-pill"
-                  key={`a-${skill.id}-${idx}`}
-                  style={{ "--chip-rgb": skill.accent }}
-                >
-                  <span className="skill-marquee-dot" />
-                  {skill.name}
-                </span>
-              ))}
-            </div>
-            <div className="random-skills-group" aria-hidden="true">
-              {randomSkills.map((skill, idx) => (
-                <span
-                  className="skill-marquee-pill"
-                  key={`b-${skill.id}-${idx}`}
-                  style={{ "--chip-rgb": skill.accent }}
-                >
-                  <span className="skill-marquee-dot" />
-                  {skill.name}
-                </span>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
-
       <div className="container">
         <div className="section-title">
           <h2>My Tech Stack</h2>
+          <p className="skills-subtitle">
+            Core technologies, tools and engineering practices I work with
+          </p>
         </div>
 
-        {/* 2. Categories strip with manual < > buttons */}
+        {/* 1. Category Tabs Strip */}
         {normalized.length > 0 && (
           <div className="category-nav-wrapper">
             <button
@@ -368,7 +498,9 @@ function Skills({ categories, tech = [], prof = [] }) {
                     className={`category-tab ${isActive ? "is-active" : ""}`}
                     onClick={() => setActiveId(cat.id)}
                   >
-                    <i className={`fas ${cat.icon}`} aria-hidden="true" />
+                    <span className="category-tab-icon" aria-hidden="true">
+                      <CategoryIcon category={cat} />
+                    </span>
                     <span>{cat.name}</span>
                   </button>
                 );
@@ -387,32 +519,44 @@ function Skills({ categories, tech = [], prof = [] }) {
           </div>
         )}
 
-        {/* 3. Active category skills card */}
+        {/* 2. Active Category Skill Card */}
         {activeCategory && (
           <div className="skills-card-wrap">
             <article className="skill-category-card" key={activeCategory.id}>
               <div className="skill-category-header">
                 <div className="skill-category-icon" aria-hidden="true">
-                  <i className={`fas ${activeCategory.icon}`} />
+                  <CategoryIcon category={activeCategory} />
                 </div>
                 <div className="skill-category-title-group">
                   <h3>{activeCategory.name}</h3>
                   <p>{activeCategory.description}</p>
                 </div>
-                <span className="skill-count">{activeSkills.length}</span>
+                <span className="skill-count">
+                  {activeSkills.length} {activeSkills.length === 1 ? "skill" : "skills"}
+                </span>
               </div>
 
               {activeSkills.length > 0 ? (
                 <div className="skill-grid">
-                  {activeSkills.map((skill) => (
-                    <div className="skill-row" key={skill.id}>
-                      <CheckIcon />
-                      <span>{skill.name}</span>
-                    </div>
-                  ))}
+                  {activeSkills.map((skill) => {
+                    const logo = resolveSkillLogo(skill.name);
+                    return (
+                      <div
+                        className="skill-row"
+                        key={skill.id}
+                        style={{ "--brand-rgb": logo.color }}
+                      >
+                        <span className="skill-row-icon">
+                          <SkillLogo name={skill.name} size={18} />
+                        </span>
+                        <span className="skill-row-name">{skill.name}</span>
+                        <CheckIcon />
+                      </div>
+                    );
+                  })}
                 </div>
               ) : (
-                <p style={{ color: "var(--gray)", textAlign: "center", padding: "1rem 0" }}>
+                <p className="skills-empty">
                   No skills listed in this category yet.
                 </p>
               )}
@@ -420,6 +564,40 @@ function Skills({ categories, tech = [], prof = [] }) {
           </div>
         )}
       </div>
+
+      {/* 3. Continuous Moving Skills Band (with auto tech logos) — BELOW cards */}
+      {allMarqueeSkills.length > 0 && (
+        <div className="skills-marquee-band" aria-label="All technologies">
+          <div
+            className="skills-marquee-track"
+            style={{ "--marquee-duration": `${marqueeDuration}s` }}
+          >
+            {[0, 1].map((groupIdx) => (
+              <div
+                className="skills-marquee-group"
+                key={groupIdx}
+                aria-hidden={groupIdx === 1 ? "true" : undefined}
+              >
+                {allMarqueeSkills.map((skill, idx) => {
+                  const logo = resolveSkillLogo(skill.name);
+                  return (
+                    <div
+                      className="skill-marquee-chip"
+                      key={`${groupIdx}-${skill.id}-${idx}`}
+                      style={{ "--chip-rgb": logo.color }}
+                    >
+                      <span className="skill-marquee-logo">
+                        <SkillLogo name={skill.name} size={18} />
+                      </span>
+                      <span>{skill.name}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </section>
   );
 }
